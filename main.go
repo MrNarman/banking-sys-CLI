@@ -9,6 +9,10 @@ type AccountDetails struct {
 	accountBalance int
 }
 
+var userAccount int
+var userPIN int
+var menuOption int
+
 func main() {
 	//Create accounts
 	bankAccounts := []AccountDetails{
@@ -16,11 +20,8 @@ func main() {
 		{accountName: "Jane Doe", accountNumber: 123456, accountPIN: 2027, accountBalance: 56_000},
 	}
 
-	var userAccount int
-	var userPIN int
-
 	fmt.Print("Enter your account number: ")
-	fmt.Scan(&userAccount)
+	fmt.Scan(&userAccount) //Get user entered Account
 
 	accountIndex := FindIndex(bankAccounts, userAccount)
 
@@ -29,9 +30,29 @@ func main() {
 	} else {
 		fmt.Print("\tSuccess! Account Found. \nEnter PIN:")
 	}
-	fmt.Scan(&userPIN)
+
+	fmt.Scan(&userPIN) //Get user entered PIN
 	if ValidateAccountPIN(bankAccounts, accountIndex, userPIN) {
 		FetchAccount(bankAccounts, accountIndex)
+		fmt.Println()
+
+		//Account Accessed; Offer options
+		DisplayMenu()
+		fmt.Print("OPTION: ")
+		fmt.Scan(&menuOption)
+
+		switch menuOption {
+		case 1:
+			//Deposit function goes here
+		case 2:
+			//Withdraw function goes here
+		case 3:
+			//Transfer function goes here
+		case 4:
+			//Exit
+		default:
+			fmt.Println("Error! Choice does NOT exist")
+		}
 	} else {
 		fmt.Print("PIN Error: Wrong pin entered")
 	}
@@ -46,7 +67,7 @@ func DisplayMenu() {
 	1. Deposit
 	2. Withdraw
 	3. Transfer Funds
-	4. Exit
+	4. Exit 
 	`
 	fmt.Print(bankMenu)
 }

@@ -13,6 +13,8 @@ var userAccount int
 var userPIN int
 var menuOption int
 
+var deposit int
+
 func main() {
 	//Create accounts
 	bankAccounts := []AccountDetails{
@@ -43,7 +45,9 @@ func main() {
 
 		switch menuOption {
 		case 1:
-			//Deposit function goes here
+			fmt.Print("Enter amount to deposit: Ksh ")
+			fmt.Scan(&deposit)
+			DepositFunds(bankAccounts, accountIndex, deposit)
 		case 2:
 			//Withdraw function goes here
 		case 3:
@@ -106,7 +110,14 @@ func WithdrawFunds() {
 }
 
 //DepositFunds adds anount deposited to the cuurent balance
-func DepositFunds() {
+func DepositFunds(allAccounts []AccountDetails, idx int, amountToDeposit int) {
+	current_balance := allAccounts[idx].accountBalance
+	new_balance := current_balance + amountToDeposit
+
+	//update bank balance
+	current_balance = new_balance
+
+	fmt.Printf("SUCCESS! \nKsh %v deposited to account. \nCurrent balance: Ksh %v", amountToDeposit, new_balance)
 
 }
 

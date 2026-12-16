@@ -1,6 +1,9 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"strconv"
+)
 
 type AccountDetails struct {
 	accountName    string
@@ -9,99 +12,99 @@ type AccountDetails struct {
 	accountBalance int
 }
 
-var userAccount int
-var userPIN int
-var menuOption int
-
-var deposit int
-var withdrawingAmount int
-
-var systemActive bool
-
-var currentPIN int
-var newPIN int
-
 func main() {
-	//Create accounts
+	// Create accounts
 	bankAccounts := []AccountDetails{
 		{accountName: "Godrick Narman", accountNumber: 987654, accountPIN: 2003, accountBalance: 100_000},
 		{accountName: "Jane Doe", accountNumber: 123456, accountPIN: 2027, accountBalance: 56_000},
 		{accountName: "Joshua Doe", accountNumber: 345678, accountPIN: 8989, accountBalance: 48_000},
 	}
 
-	fmt.Print("Login to access your account. \n")
+	var userAccount int
+	var userPIN int
+
+	fmt.Println("Login to access your account.")
 	fmt.Print("Enter your account number: ")
-	fmt.Scan(&userAccount) //Get user entered Account
+	fmt.Scan(&userAccount)
 
 	accountIndex := FindIndex(bankAccounts, userAccount)
 
+	// Exit early if the account doesn't exist to prevent an index-out-of-range panic
 	if accountIndex == -1 {
-		fmt.Print("Error Fetching account. Account does not exist")
-	} else {
-		fmt.Print("\tSuccess! Account Found. \nEnter PIN:")
+		fmt.Println("Error Fetching account. Account does not exist.")
+		return
 	}
 
-	fmt.Scan(&userPIN) //Get user entered PIN
-
-	systemActive = true
+	fmt.Print("\tSuccess! Account Found.\nEnter PIN: ")
+	fmt.Scan(&userPIN)
 
 	if ValidateAccountPIN(bankAccounts, accountIndex, userPIN) {
+		systemActive := true
+		var menuOption int
 
 		for systemActive {
 			FetchAccount(bankAccounts, accountIndex)
 			fmt.Println()
 
-			//Account Accessed; Offer options
+			// Account Accessed; Offer options
 			DisplayMenu()
 			fmt.Print("OPTION: ")
 			fmt.Scan(&menuOption)
 
 			switch menuOption {
 			case 1:
-				//Deposit
+				// Deposit
+				var deposit int
 				fmt.Print("Enter amount to deposit: Ksh ")
 				fmt.Scan(&deposit)
-				DepositFunds(bankAccounts, accountIndex, deposit)
+
+				if deposit <= 0 {
+					fmt.Println("ERROR: Deposit amount must be greater than Ksh 0.")
+				} else {
+					DepositFunds(bankAccounts, accountIndex, deposit)
+				}
 
 			case 2:
-				//Withdraw
+				// Withdraw
+				var withdrawingAmount int
 				fmt.Print("Enter amount to withdraw: Ksh ")
 				fmt.Scan(&withdrawingAmount)
 
-				if bankAccounts[accountIndex].accountBalance < withdrawingAmount {
-					fmt.Printf("You have insufficient balance to withdraw Ksh %v \n Balance: Ksh %v", withdrawingAmount, bankAccounts[accountIndex].accountBalance)
-
+				if withdrawingAmount <= 0 {
+					fmt.Println("ERROR: Withdrawal amount must be greater than Ksh 0.")
+				} else if bankAccounts[accountIndex].accountBalance < withdrawingAmount {
+					fmt.Printf("You have insufficient balance to withdraw Ksh %v\nBalance: Ksh %v\n", withdrawingAmount, bankAccounts[accountIndex].accountBalance)
 				} else {
 					WithdrawFunds(bankAccounts, accountIndex, withdrawingAmount)
 				}
+
 			case 3:
+				// Change PIN
+				var currentPIN int
 				fmt.Print("Enter your current PIN: ")
 				fmt.Scan(&currentPIN)
 
-				fmt.Print("Enter your new PIN: ")
-				fmt.Scan(&newPIN)
+				ChangePIN(bankAccounts, accountIndex, currentPIN)
 
-				ChangePIN(bankAccounts, accountIndex, currentPIN, newPIN)
 			case 4:
-				//Exit
-				fmt.Print("Exiting System!")
+				// Exit
+				fmt.Println("Exiting System!")
 				systemActive = false
+
 			default:
 				fmt.Println("Error! Choice does NOT exist")
 			}
 		}
-
 	} else {
-		fmt.Print("PIN Error: Wrong pin entered")
+		fmt.Println("PIN Error: Wrong PIN entered.")
 	}
-
 }
 
 // DisplayMenu prints the options menu
 func DisplayMenu() {
 	bankMenu := `
 	=== Welcome to Trust Bank ===
-	Pick and option:
+	Pick an option:
 	1. Deposit
 	2. Withdraw
 	3. Change PIN
@@ -118,66 +121,73 @@ func FindIndex(acc []AccountDetails, accNum int) int {
 		}
 	}
 	return -1
-
 }
 
 // FetchAccount gets account details based on the account number
 func FetchAccount(allAccounts []AccountDetails, accIndex int) {
-	name_of_account := allAccounts[accIndex].accountName
-	account_number := allAccounts[accIndex].accountNumber
-	account_balance := allAccounts[accIndex].accountBalance
+	nameOfAccount := allAccounts[accIndex].accountName
+	accountNumber := allAccounts[accIndex].accountNumber
+	accountBalance := allAccounts[accIndex].accountBalance
 
-	fmt.Printf("\nAccount Name: %v \nAccount Number: %v \nAccount Balance: %v \n", name_of_account, account_number, account_balance)
+	fmt.Printf("\nAccount Name: %v \nAccount Number: %v \nAccount Balance: Ksh %v \n", nameOfAccount, accountNumber, accountBalance)
 }
 
-// ValidateAccount confirms if the account exist in the system
+// ValidateAccountPIN confirms if the entered PIN matches the account PIN
 func ValidateAccountPIN(allAccounts []AccountDetails, idx int, accPIN int) bool {
-	if allAccounts[idx].accountPIN == accPIN {
-		return true
-	}
-
-	return false
+	return allAccounts[idx].accountPIN == accPIN
 }
 
-// WithdrawFunds deducts amount to tbe withdrawn
+// WithdrawFunds deducts amount to be withdrawn
 func WithdrawFunds(allAccounts []AccountDetails, idx int, amountToWithdraw int) {
 	allAccounts[idx].accountBalance -= amountToWithdraw
-
 	fmt.Printf("SUCCESS! \nKsh %v withdrawn from account. \nCurrent balance: Ksh %v\n", amountToWithdraw, allAccounts[idx].accountBalance)
 }
 
-// DepositFunds adds anount deposited to the cuurent balance
+// DepositFunds adds amount deposited to the current balance
 func DepositFunds(allAccounts []AccountDetails, idx int, amountToDeposit int) {
 	allAccounts[idx].accountBalance += amountToDeposit
-
 	fmt.Printf("SUCCESS! \nKsh %v deposited to account. \nCurrent balance: Ksh %v\n", amountToDeposit, allAccounts[idx].accountBalance)
-
 }
 
 // ChangePIN updates the customer's account PIN
-func ChangePIN(allAccounts []AccountDetails, idx int, currentPIN int, newPIN int) bool {
-
+func ChangePIN(allAccounts []AccountDetails, idx int, currentPIN int) bool {
 	// Check if the current PIN is correct
 	if allAccounts[idx].accountPIN != currentPIN {
-		fmt.Println("ERROR: Incorrect current PIN")
+		fmt.Println("ERROR: Incorrect PIN.\nFailed to proceed")
 		return false
 	}
 
-	// Validate the new PIN
-	if newPIN < 1000 || newPIN > 9999 {
+	var newPIN string
+	fmt.Print("Enter your new 4-digit PIN: ")
+	fmt.Scan(&newPIN)
+
+	// Check length of new PIN
+	if len(newPIN) != 4 {
 		fmt.Println("ERROR: PIN must be exactly 4 digits")
 		return false
 	}
 
+	// Convert string to int and ensure it only contains valid numbers
+	parsedPIN, err := strconv.Atoi(newPIN)
+	if err != nil {
+		fmt.Println("ERROR: PIN must contain only numbers")
+		return false
+	}
+
+	// Prevent leading zeros from being silently dropped when saved as an int
+	if newPIN[0] == '0' {
+		fmt.Println("ERROR: PIN cannot start with 0")
+		return false
+	}
+
 	// Prevent using the same PIN
-	if newPIN == currentPIN {
+	if currentPIN == parsedPIN {
 		fmt.Println("ERROR: New PIN cannot be the same as the old PIN")
 		return false
 	}
 
 	// Update the account PIN
-	allAccounts[idx].accountPIN = newPIN
-
+	allAccounts[idx].accountPIN = parsedPIN
 	fmt.Println("SUCCESS: Your PIN has been changed!")
 	return true
 }
